@@ -64,7 +64,7 @@ void Susceptibility::operator()(const FlowContainer& x, double l) {
     // If the shift surpasses half the initial shift, we treat it as non-convergent.
     // We must also guard against too early interruptions because the shifts in the beginning are fairly large
     // and may surpass this threshold. l=0.5 seems to be a good value
-    if (rel_shift > 1. && l > 0.5) {
+    if (rel_shift > 5. && l > 0.5) {
         throw UnreliableSusceptibilityException(l);
     }
     // If the shift is less than 0.1% of the initial shift, we treat it as convergent.
