@@ -1,0 +1,314 @@
+\documentclass{article}
+
+\usepackage[a4paper, total={7in, 10in}]{geometry}
+\usepackage{enumerate}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage{siunitx}
+\makeatletter
+\let\unit\relax % otherwise there are package conflicts with siunitx
+\makeatother
+\usepackage{bbm}
+\usepackage{abraces}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{mathrsfs}
+\usepackage{bm}
+\usepackage{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{booktabs}
+
+\newcommand{\im}{\mathrm{i}}
+\newcommand{\up}{\uparrow}
+\newcommand{\down}{\downarrow}
+\newcommand{\expec}[1]{\langle #1 \rangle}
+
+\newcommand{\vecstyle}[1]{\bm{#1}}
+\newcommand{\vZero}{0}
+\newcommand{\vk}{\vecstyle{k}}
+\newcommand{\vp}{\vecstyle{p}}
+\newcommand{\vq}{\vecstyle{q}}
+\newcommand{\vr}{\vecstyle{r}}
+\newcommand{\vR}{\vecstyle{R}}
+\newcommand{\vA}{\vecstyle{A}}
+
+\newcommand{\opprod}[2]{\left( #1 \middle| #2 \right)}
+
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\hc}{H.c.}
+
+\ExplSyntaxOn
+\newcommand{\processmomenta}[1]{%
+  \tl_set:Nn \l_tmpa_tl {#1}%
+  \tl_replace_all:Nnn \l_tmpa_tl {k}{\vk}%
+  \tl_replace_all:Nnn \l_tmpa_tl {q}{\vq}%
+  \tl_use:N \l_tmpa_tl%
+}
+\ExplSyntaxOff
+
+\NewDocumentCommand\ladder{O{}mm}{%
+  \hat{c}_{%
+    \processmomenta{#2},%
+    #3%
+  }^{%
+    \IfNoValueTF{{#1}}{{\phantom{\dagger}}}{#1}%
+  }%
+}
+
+\newcommand{\opSC}[1]{\ladder{-#1}{\down} \ladder{#1}{\up}}
+\newcommand{\opSCd}[1]{\ladder[\dagger]{#1}{\up} \ladder[\dagger]{-#1}{\down}}
+
+\newcommand{\opf}[2][{\phantom{\dagger}}]{\hat{f}_{#2}^{#1}}
+\newcommand{\opn}[2]{\hat{n}_{#1,#2}}
+
+%------------------------------------------------------------------------------
+%---------------------------- Named quantitites -------------------------------
+%------------------------------------------------------------------------------
+
+\newcommand{\kf}{k_{\mathrm{F}}}
+\newcommand{\Ef}{E_\mathrm{F}}
+\newcommand{\rhof}{\rho_\mathrm{F}}
+\newcommand{\debye}{\omega_\mathrm{D}}
+\newcommand{\kb}{k_\mathrm{B}}
+
+\newcommand{\dispersion}[1]{\varepsilon_{#1}}
+\newcommand{\namedDispersion}[2]{\varepsilon_{#1}^\mathrm{#2}}
+
+\newcommand{\maxGap}{\Delta_\mathrm{max}}
+\newcommand{\trueGap}{\Delta_\mathrm{true}}
+
+\newcommand{\greenMatSymbol}{\mathcal{G}}
+\newcommand{\greenMat}[1]{\greenMatSymbol_\mathrm{#1} (\omega)}
+\newcommand{\spectralMatSymbol}{\mathcal{A}}
+\newcommand{\spectralMat}[1]{\spectralMatSymbol_\mathrm{#1}  (\omega)}
+
+\newcommand{\greenSymbol}{G}
+\newcommand{\greenFunc}[1]{\greenSymbol_\mathrm{#1} (\omega)}
+\newcommand{\spectralSymbol}{A}
+\newcommand{\spectral}[1]{\spectralSymbol_\mathrm{#1}  (\omega)}
+
+\newcommand{\dynamicalMatrix}{\mathcal{M}}
+\newcommand{\normMatrix}{\mathcal{N}}
+\newcommand{\resolventMatrix}{\mathcal{R}}
+\newcommand{\md}{\mathrm{d}}
+\newcommand{\hamiltonian}{\mathcal{H}}
+
+\newcommand{\opAmplitude}[1]{\hat{R}(#1)}
+\newcommand{\opNumber}[1]{\hat{N}(#1)}
+\newcommand{\opPhase}[1]{\hat{I}(#1)}
+
+\title{Hubbard CUT Overview}
+\author{Joshua Althüser}
+
+\begin{document}
+\maketitle
+
+We consider the Hubbard Hamiltonian
+\begin{equation}
+\label{eqn:H0}
+    \hamiltonian = \sum_{\vk \sigma} \varepsilon (\vk) :\opn{\vk}{\sigma}: 
+    + \frac{1}{N} \sum_{\vk \vp \vq} \sum_{\sigma \sigma'} U_{\sigma \sigma'} (\vk,\vp,\vq) 
+        :\ladder[\dagger]{\vk}{\sigma} \ladder[\dagger]{\vp}{\sigma'} \ladder{\vp -\vq}{\sigma'} \ladder{\vk +\vq}{\sigma}:.
+\end{equation}
+The colons denote normal ordering with respect to the Fermi sea, and $\varepsilon$ is the single-particle dispersion, for which we consider nearest-neighbor hopping $t$ and next-nearest-neighbor hopping $t'$ on a square lattice.
+Initially, the interaction is local in real space, yielding
+\begin{subequations}
+\label{eqn:initial_conditions}
+\begin{align}
+    U_{\sigma \sigma'} (\vk,\vp,\vq) &= (1 - \delta_{\sigma \sigma'}) U_0 / 2 , \\
+    \varepsilon (\vk) &= -2 t (\cos k_x + \cos k_y ) - 4 t' \cos k_x \cos k_y - \mu.
+\end{align}
+\end{subequations}
+with the chemical potential $\mu$, which is set to fix the filling of the system.
+The factor of $1/2$ in the first equation cancels the double-counting due to the spin summation, so that $U_0$ is the same as in the conventional Hubbard model.
+
+Our goal is to transform this Hamiltonian via a continuous unitary transformation (CUT).
+To do so, we must set up and solve the flow equation
+\begin{equation}
+\label{eqn:flow_equation}
+    \partial_\ell \hamiltonian (\ell) = [\hat{\eta}(\ell), \hamiltonian(\ell)],
+\end{equation}
+starting with $\hamiltonian(\ell=0)=\hamiltonian$ from \cref{eqn:H0}, and ideally evolving $\ell \to \infty$.
+In doing so, the coefficients $\varepsilon$ and $U$ will be $\ell$-dependent and acquire new momentum dependencies.
+To keep the notation concise, we do not explicitly write the $\ell$-dependencies in the following.
+Many choices of generators $\hat{\eta}$ are possible, each with its own advantages.
+Here, we choose
+\begin{equation}
+\label{eqn:generator}
+    \hat{\eta} = \frac{1}{N} \sum_{\vk \vp \vq} \sum_{\sigma \sigma'} \alpha_{\sigma \sigma'} (\vk,\vp,\vq)
+        :\ladder[\dagger]{\vk}{\sigma} \ladder[\dagger]{\vp}{\sigma'} \ladder{\vp -\vq}{\sigma'} \ladder{\vk +\vq}{\sigma}: - \hc
+\end{equation}
+with
+\begin{subequations}
+\begin{align}
+    \alpha_{\sigma \sigma'} (\vk,\vp,\vq) &= \mathrm{sgn}[ \Delta \varepsilon (\vk,\vp,\vq) ] U_{\sigma \sigma'} (\vk,\vp,\vq), \\
+    \Delta \varepsilon(\vk,\vp,\vq) &= \varepsilon (\vk) + \varepsilon (\vp) - \varepsilon (\vp -\vq) - \varepsilon (\vk +\vq).
+\end{align}
+\end{subequations}
+This generator is aimed at (band-)diagonalizing the Hamiltonian, while preserving existing banddiagonality.
+In leading order, interaction matrix elements are exponentially suppressed via
+\begin{equation}
+    \partial_\ell U(\vk,\vp,\vq) \sim - |\Delta \varepsilon (\vk, \vp, \vq)| U(\vk,\vp,\vq) + \mathcal{O}(U^2).
+\end{equation}
+That is, we may expect all $U(\vk,\vp,\vq)$ to approach $0$ as $\ell \to \infty$, except those with $|\Delta \varepsilon (\vk, \vp, \vq)| = 0$.
+
+Due to the spin symmetry of the model, we can assert that $U$ (and by extension $\alpha$) only depends on whether or not both spins are aligned.
+That is
+\begin{align}
+    U_{\down \up} = U_{\up \down} \qquad\text{and}\qquad U_{\parallel} \coloneqq U_{\down\down} = U_{\up\up}.
+\end{align}
+This helps reduce the number of coupled non-linear equations that need to be considered.
+Similarly, we abuse the mirror symmetries about both the $x$ and the $y$ axes.
+
+Still, the commutator in \cref{eqn:flow_equation} generates sextic-order terms.
+The computational effort to keep such higher-order terms grows \emph{polynomially} with the considered order and system size.
+Thus it remains much cheaper than, for instance, exact diagonalization.
+Nevertheless, even on a $10\times 10$ grid, the number of coefficients of the bilinear, quartic, and sextic terms are of the orders $\mathcal{O}(10^2)$, $\mathcal{O}(10^6)$, and $\mathcal{O}(10^{10})$, respectively.
+The latter are too many for current infrastructure.
+Thus, we omit sextic terms after normal ordering.
+This process neglects terms of the structure
+\begin{equation}
+    \hat{T} \sim \sum_{\vk\vk'\vk'' \vq\vq'}\sum_{\sigma\sigma'\sigma''} \frac{U^2}{N^2} :\ladder[\dagger]{\vk}{\sigma} \ladder[\dagger]{\vk'}{\sigma'} \ladder[\dagger]{\vk''}{\sigma''} \ladder{\vk'' -\vq'-\vq}{\sigma''} \ladder{\vk' +\vq'}{\sigma'} \ladder{\vk +\vq}{\sigma}:.
+\end{equation}
+Thus, our truncation hinges on $\hat{T}$ being reasonably small.
+One way to achieve that is, of course, in the perturbative sense by considering small $U$.
+However, the approach is not necessarily restricted to that regime.
+Instead, if the sextic normal-ordered operators are small, i.e., if higher-order quantum fluctuations are not very relevant, $\hat{T}$ is also small.
+In this sense, the current approach goes beyond ordinary perturbation theory.
+However, it should be mentioned that it is often difficult to gauge the importance of these higher-order terms in practice.
+We address this issue later.
+
+
+In the following, we will assume that the neglected terms are not too large.
+Then, the CUT yields an effective Hamiltonian at any given $\ell$, which is related to the initial Hamiltonian by a unitary transformation.
+That is, the effective Hamiltonian contains the same information as the original one, but expressed in a different basis.
+After completing the flow equation, we are left with an effective, usually still quartic, Hamiltonian that includes additional higher-order processes due to the CUT.
+
+To extract further information, we must apply additional methods.
+The idea is that we can now use established weak-coupling approaches to gauge the low-energy behavior.
+
+Here, we turn to the iterated equations of motion (iEoM) on the level of number operators.
+That is, we consider the operator basis 
+\begin{equation}
+    \mathfrak{S} = \{ \opn{\vk}{\sigma} \;|\; \vk \in 1^\mathrm{st}\,\text{BZ}, \sigma \in [\downarrow, \uparrow] \}.
+\end{equation}
+The iEoM reduce the Heisenberg equations of motion to an algebraic system of differential equations depending on the dynamical matrix
+\begin{equation}
+    \dynamicalMatrix_{ij} = \opprod{O_i}{[\hamiltonian, O_j]}
+\end{equation}
+and the norm matrix
+\begin{equation}
+    \normMatrix_{ij} = \opprod{O_i}{O_j}.
+\end{equation}
+Here, $O_i \in \mathfrak{S}$ and we choose the operator (pseudo)scalar product
+\begin{equation}
+    \opprod{A}{B} \coloneqq \expec{[A^\dagger, B]},
+\end{equation}
+where the expectation value is computed with respect to the thermal equilibrium of the Hartree-Fock mean-field solution of the effective Hamiltonian.
+Then, these matrices can be related to the Fourier-transformed Green's functions of the system via
+\begin{equation}
+\label{eqn:greensfunction_matrix}
+    \mathcal{G}(z) = \normMatrix \frac{1}{z\normMatrix + \dynamicalMatrix} \normMatrix,
+\end{equation}
+where each entry of $\mathcal{G}(z)$ is the Green's function with respect to the corresponding operators of $\mathfrak{S}$.
+Doing so is equivalent to the standard random phase approximation (RPA), but can, in principle, be easily expanded upon by extending the operator basis.
+
+The operator basis separates into the following channels:
+\begin{subequations}
+\label{eqn:channels}
+\begin{align}
+    \text{Pairing channel}\quad&\sim \hat{O}^\mathrm{P} \coloneqq \ladder[\dagger]{\vk+\vq}{\uparrow} \ladder[\dagger]{-\vk}{\downarrow} \\
+    \text{Triplet pairing channel}\quad&\sim \hat{O}^\mathrm{TP} \coloneqq \ladder[\dagger]{\vk+\vq}{\uparrow} \ladder[\dagger]{-\vk}{\uparrow} \\
+    \text{Charge channel} \quad&\sim \hat{O}^\mathrm{C} \coloneqq \sum_\sigma \ladder[\dagger]{\vk}{\sigma} \ladder{\vk+\vq}{\sigma} \\
+    \text{Spin channel}   \quad&\sim \hat{O}^\mathrm{S} \coloneqq \sum_\sigma  \sigma \ladder[\dagger]{\vk}{\sigma} \ladder{\vk+\vq}{\sigma},
+\end{align}
+\end{subequations}
+where, for the purpose of the last equation, $\sigma \in \{-1, 1\}$.
+For the triplet pairing channel the momenta $k$ must be restricted so that no duplicates are included in the basis.
+We are particularly interested in the static Green's functions, or susceptibilities, with $s$- and $d$-wave symmetries
+\begin{align}
+    \chi_{\gamma} \coloneqq \mathbf{v}_\gamma^\dagger \mathcal{G}(0) \mathbf{v}_\gamma = \mathbf{v}_\gamma^\dagger \normMatrix \frac{1}{\dynamicalMatrix} \normMatrix \mathbf{v}_\gamma,
+\end{align}
+where
+\begin{subequations}
+\begin{align}
+    (\mathbf{v}_s)_{\vk} &\sim 1, \\
+    (\mathbf{v}_d)_{\vk} &\sim \cos k_x - \cos k_y,
+\end{align}
+\end{subequations}
+contain the symmetry factors.
+
+The dynamical matrix in each of the channels (distinguished by the superscript ${\kappa}$) has the
+following structure
+\begin{equation}
+    \dynamicalMatrix^{\kappa} = \mathcal{D}^{\kappa} + \mathcal{N}^{\kappa} \mathcal{U}^{\kappa} \mathcal{N}^{\kappa},
+\end{equation}
+where $\mathcal{D}^\kappa$ is a diagonal matrix and $\mathcal{U}^\kappa$ is a matrix containing information about the interaction.
+This structure allows rewriting
+\begin{equation}
+\label{eqn:static_gf}
+    \mathcal{G}^{\kappa}(0) = \normMatrix^{\kappa} \frac{1}{\dynamicalMatrix^{\kappa}} \normMatrix^{\kappa} 
+    = \frac{1}{1 + \underline{\underline{\chi}}_0^{\kappa} \mathcal{U}^{\kappa}} \underline{\underline{\chi}}_0^{\kappa}.
+\end{equation}
+Here,
+\begin{equation}
+    \underline{\underline{\chi}}_0^{\kappa} \coloneqq \normMatrix^{\kappa} \frac{1}{\mathcal{D}^{\kappa}} \normMatrix^{\kappa}
+\end{equation}
+is a matrix containing the bare susceptibilities.
+In particular,
+\begin{subequations}
+\begin{align}
+    \left( \underline{\underline{\chi}}_0^\mathrm{P} \right)_{\vk \vp} = \left( \underline{\underline{\chi}}_0^\mathrm{TP} \right)_{\vk \vp}
+        &= \delta_{\vk,\vp} \frac{1 - F(\varepsilon(\vk)) - F(\varepsilon (\vk+\vq))}{\varepsilon(\vk) + \varepsilon(\vk+\vq)}, \\
+    \left( \underline{\underline{\chi}}_0^\mathrm{S} \right)_{\vk \vp} = \left( \underline{\underline{\chi}}_0^\mathrm{C} \right)_{\vk \vp} 
+        &= -2 \delta_{\vk,\vp} \frac{F(\varepsilon(\vk)) - F(\varepsilon (\vk+\vq))}{\varepsilon(\vk) - \varepsilon(\vk+\vq)},
+\end{align}
+\end{subequations}
+where $F(x)$ is the Fermi function.
+The interaction matrices read
+\begin{subequations}
+\begin{align}
+    \left( \mathcal{U}^\mathrm{P} \right)_{\vk,\vp} &= \frac{2}{N} \left( U_{\uparrow \downarrow} (\vp, -\vp - \vq, \vk - \vp) \right), \\
+    \left( \mathcal{U}^\mathrm{TP} \right)_{\vk,\vp} &= \frac{2}{N} \left( U_{\parallel} (\vp, -\vp - \vq, \vk - \vp) - U_{\parallel} (-\vp, \vp + \vq, \vk + \vp + \vq) \right), \\
+    \left( \mathcal{U}^\mathrm{C} \right)_{\vk,\vp} &= \frac{1}{N} \left(  U_{\uparrow \downarrow} (\vk, \vp +\vq, \vq) + U_{\parallel} (\vk, \vp +\vq, \vq) - U_{\parallel} (\vk, \vp + \vq, \vp - \vk ) \right), \\
+    \left( \mathcal{U}^\mathrm{S} \right)_{\vk,\vp} &= \frac{1}{N} \left( -U_{\uparrow \downarrow} (\vk, \vp +\vq, \vq) + U_{\parallel} (\vk, \vp +\vq, \vq) - U_{\parallel} (\vk, \vp + \vq, \vp - \vk ) \right).
+\end{align}
+\end{subequations}
+Note that all $\mathcal{U}^\kappa$ are Hermitian and that all $\underline{\underline{\chi}}_0^\kappa > 0$.
+
+Notably, at $\ell=0$ with the initial conditions \eqref{eqn:initial_conditions}, we can compute the inverse analytically.
+For example, in the spin channel, we obtain for $s$-wave symmetry
+\begin{equation}
+    \chi_s (\ell=0) = \frac{(1/N) \sum_{\vk} (\underline{\underline{\chi}}_0^\mathrm{S})_{\vk,\vk} }{1 - (U_0 / 2N) \sum_{\vk} (\underline{\underline{\chi}}_0^\mathrm{S})_{\vk,\vk}} \coloneqq \frac{\chi_0 (\vq) }{1 - (U_0/2) \chi_0 (\vq)},
+\end{equation}
+where $\chi_0$ includes both spin species; equivalently, the usual single-spin Lindhard function is $\chi_0/2$.
+This is the well-known RPA result.
+
+In general, the theory predicts a phase transition whenever the corresponding quantity diverges, which occurs exactly when the denominator in \cref{eqn:static_gf} vanishes.
+To evaluate this condition numerically, it is advantageous to rewrite
+\begin{equation}
+    \mathcal{G}^{\kappa}(0) = \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2} \frac{1}{1 + \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2} \mathcal{U}^{\kappa} \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2}} \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2}
+\end{equation}
+and diagonalize
+\begin{equation}
+    \mathcal{X}^\kappa \coloneqq \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2} \mathcal{U}^{\kappa} \left( \underline{\underline{\chi}}_0^{\kappa} \right)^{1/2}.
+\end{equation}
+If $\mathbf{u}$ is an eigenvector of $\mathcal{X}^\kappa$, then
+$\left(\underline{\underline{\chi}}_0^\kappa\right)^{1/2}\mathbf{u}$ is the corresponding right eigenvector of
+$\underline{\underline{\chi}}_0^\kappa\mathcal{U}^\kappa$ and gives the soft-mode profile in the original
+susceptibility basis. The implementation reports this transformed vector.
+Then, whenever an eigenvalue of $\mathcal{X}^\kappa$ becomes $-1$, the denominator vanishes.
+The corresponding eigenvector contains information about the instability structure.
+
+Since our system size $N = L^2$ is chiefly limited by the cost of the CUT to $L \sim 20$, this diagonalization is computationally trivial.
+Thus, we can easily track the leading eigenvalues in all three channels
+\begin{equation}
+    \lambda_\mathrm{ex}^\kappa (\ell) \coloneqq 1 + \lambda_\mathrm{min} (\mathcal{X}^\kappa(\ell)),
+\end{equation}
+where $\lambda_\mathrm{min} (\mathcal{X}^\kappa(\ell))$ means is smallest eigenvalue of $\mathcal{X}^\kappa$ at any given $\ell$ across all considered transfer momenta $\vq$.
+We restrict the considered transfer momenta to the high-symmetry lines $\Gamma \to X \to M \to \Gamma$.
+
+\end{document}

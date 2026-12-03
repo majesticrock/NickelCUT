@@ -3,6 +3,7 @@ add_library(susceptibility_lib STATIC
     SC.cpp
     Spin.cpp
     Charge.cpp
+    TripletPairing.cpp
 )
 
 target_include_directories(susceptibility_lib PUBLIC ${CMAKE_CURRENT_LIST_DIR})

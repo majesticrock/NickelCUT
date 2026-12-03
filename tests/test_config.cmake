@@ -23,9 +23,18 @@ target_link_libraries(model_test
         mrock::utility
 )
 
+add_executable(susceptibility_channels_test ${CMAKE_CURRENT_LIST_DIR}/susceptibility_channels.cpp)
+target_compile_definitions(susceptibility_channels_test PRIVATE NICKELCUT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+target_link_libraries(susceptibility_channels_test
+    PRIVATE
+        susceptibility_lib
+        nickelcut_options
+        mrock::utility
+)
 
 enable_testing()
 
 add_test(NAME momentum_iterator_test COMMAND momentum_iterator_test)
 add_test(NAME interaction_data_frame_test COMMAND interaction_data_frame_test)
 add_test(NAME model_test COMMAND model_test)
+add_test(NAME susceptibility_channels_test COMMAND susceptibility_channels_test)

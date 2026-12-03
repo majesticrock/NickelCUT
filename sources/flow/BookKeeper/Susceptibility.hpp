@@ -4,6 +4,7 @@
 #include "../../susceptibility/Charge.hpp"
 #include "../../susceptibility/SC.hpp"
 #include "../../susceptibility/Spin.hpp"
+#include "../../susceptibility/TripletPairing.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -20,18 +21,22 @@ struct Susceptibility : private base {
     typedef std::array<std::vector<double>, number_of_high_symmtry_momenta<L>> static_chi_container;
 
     std::deque<static_chi_container> sc_susceptibilities;
+    std::deque<static_chi_container> triplet_susceptibilities;
     std::deque<static_chi_container> charge_susceptibilities;
     std::deque<static_chi_container> spin_susceptibilities;
 
     std::deque<double> extremal_sc_eigenvalues;
+    std::deque<double> extremal_triplet_eigenvalues;
     std::deque<double> extremal_charge_eigenvalues;
     std::deque<double> extremal_spin_eigenvalues;
 
     std::deque<std::vector<double>> extremal_sc_eigenvectors;
+    std::deque<std::vector<double>> extremal_triplet_eigenvectors;
     std::deque<std::vector<double>> extremal_charge_eigenvectors;
     std::deque<std::vector<double>> extremal_spin_eigenvectors;
 
     std::deque<std::pair<int, int>> extremal_sc_momenta;
+    std::deque<std::pair<int, int>> extremal_triplet_momenta;
     std::deque<std::pair<int, int>> extremal_charge_momenta;
     std::deque<std::pair<int, int>> extremal_spin_momenta;
 
@@ -58,6 +63,7 @@ private:
     const Model& model;
 
     susceptibility::SC ieom_sc;
+    susceptibility::TripletPairing ieom_triplet;
     susceptibility::Charge ieom_charge;
     susceptibility::Spin ieom_spin;
 

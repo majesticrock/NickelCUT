@@ -55,13 +55,15 @@ public:
     std::array<double, N> get_dispersion() const noexcept;
     bool found_negative_excitation() const noexcept;
     double get_extremal_eigenvalue() const noexcept;
-    std::tuple<double, Vector, momentum> get_extremal_information() const noexcept;
+    // Returns the soft-mode vector transformed back to the original susceptibility basis.
+    virtual std::tuple<double, Vector, momentum> get_extremal_information() const noexcept;
 
     double hartree_fock_filling() const noexcept;
 
 protected:
+    std::vector<momentum> basis_momenta;
     Matrix U_matrix;
-    Vector chi_matrix; // This is diagonal in k, and we represent it as a vector
+    Vector chi_matrix; // This is diagonal in the active momentum basis.
     Eigen::SelfAdjointEigenSolver<Matrix> eigen_solver;
 
     std::array<double, N> occupation_numbers;
@@ -82,6 +84,9 @@ protected:
     double chi_number(const momentum& k, const momentum& kx) const noexcept;
     // This is positive definite!
     double chi_pair(const momentum&k, const momentum& kx) const noexcept;
+
+    void set_active_basis(const momentum& x);
+    virtual void update_basis(const momentum& x);
 
 private:
     double compute_chemical_potential(const Model& model, const double target_filling);

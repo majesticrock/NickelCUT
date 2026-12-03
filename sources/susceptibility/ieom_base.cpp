@@ -10,6 +10,7 @@
 #include <cmath>
 #include <functional>
 #include <numeric>
+#include <stdexcept>
 #include <utility>
 
 namespace NickelCUT::susceptibility {
@@ -55,6 +56,10 @@ ieom_base::ieom_base(const FlowContainer& _flow_result, const Model& model)
       flow_result{&_flow_result},
       epsilon_tilde{flow_result->epsilon_tilde()},
       beta{model.beta} {
+    basis_momenta.reserve(N);
+    for (momentum k = momentum::begin(); k != momentum::end(); ++k) {
+        basis_momenta.push_back(k);
+    }
     solve_hartree_fock(model);
 }
 
@@ -67,7 +72,12 @@ ieom_base::ieom_base(const ieom_base* const other_instance)
       epsilon_tilde{other_instance->epsilon_tilde},
       beta{other_instance->beta},
       chemical_potential{other_instance->chemical_potential},
-      _found_negative_excitation{false} {}
+      _found_negative_excitation{false} {
+    basis_momenta.reserve(N);
+    for (momentum k = momentum::begin(); k != momentum::end(); ++k) {
+        basis_momenta.push_back(k);
+    }
+}
 
 void ieom_base::update(const FlowContainer& _flow_result, const Model& model) {
     flow_result = &_flow_result;
@@ -92,8 +102,18 @@ void ieom_base::update(const ieom_base* const other_instance) {
 }
 
 void ieom_base::fill_matrices(const momentum& x) {
+    set_active_basis(x);
     fill_U_matrix(x);
     fill_chi_matrix(x);
+}
+
+void ieom_base::set_active_basis(const momentum& x) {
+    update_basis(x);
+    const Eigen::Index basis_size = static_cast<Eigen::Index>(basis_momenta.size());
+    if (U_matrix.rows() != basis_size) {
+        U_matrix = Matrix::Zero(basis_size, basis_size);
+        chi_matrix = Vector::Zero(basis_size);
+    }
 }
 
 std::vector<double> ieom_base::compute_static_susceptibility(const momentum& x, const std::vector<Vector>& states) {
@@ -101,29 +121,37 @@ std::vector<double> ieom_base::compute_static_susceptibility(const momentum& x, 
 
     std::vector<double> result;
     result.reserve(states.size());
+    if (chi_matrix.size() == 0) {
+        return std::vector<double>(states.size(), 0.0);
+    }
     for (const auto& state : states) {
-        const Vector tmp = eigen_solver.eigenvectors().adjoint() * (chi_matrix.asDiagonal() * state);
-        Vector inverse_eigenvalues = eigen_solver.eigenvalues();
-        for (int i=0; i<inverse_eigenvalues.size(); ++i) {
-            inverse_eigenvalues(i) += 1.; // The matrix to invert is 1+X
-            if (inverse_eigenvalues(i) < _extremal_eigenvalue) {
-                _extremal_eigenvalue = inverse_eigenvalues(i);
-                _extremal_momentum = x;
-                _extremal_eigenvector = eigen_solver.eigenvectors().col(i);
-            }
+        if (state.size() != chi_matrix.size()) {
+            throw std::invalid_argument("The susceptibility state does not match the active momentum basis.");
+        }
+    }
 
-            if (is_non_zero(inverse_eigenvalues(i))) {
-                inverse_eigenvalues(i) = 1. / inverse_eigenvalues(i);
-                if (inverse_eigenvalues(i) < 0.0) {
-                    _found_negative_excitation = true;
-                }
-            } 
-            else {
-                std::cerr << "Warning: Inversion fallback was used!" << std::endl;
-                inverse_eigenvalues(i) = 1. / PRECISION;
-            }
+    Vector inverse_eigenvalues = eigen_solver.eigenvalues();
+    for (int i = 0; i < inverse_eigenvalues.size(); ++i) {
+        inverse_eigenvalues(i) += 1.; // The matrix to invert is 1+X
+        if (inverse_eigenvalues(i) < _extremal_eigenvalue) {
+            _extremal_eigenvalue = inverse_eigenvalues(i);
+            _extremal_momentum = x;
+            _extremal_eigenvector = chi_matrix.asDiagonal() * eigen_solver.eigenvectors().col(i);
         }
 
+        if (inverse_eigenvalues(i) < 0.0) {
+            _found_negative_excitation = true;
+        }
+        if (is_non_zero(inverse_eigenvalues(i))) {
+            inverse_eigenvalues(i) = 1. / inverse_eigenvalues(i);
+        } else {
+            std::cerr << "Warning: Inversion fallback was used!" << std::endl;
+            inverse_eigenvalues(i) = 1. / PRECISION;
+        }
+    }
+
+    for (const auto& state : states) {
+        const Vector tmp = eigen_solver.eigenvectors().adjoint() * (chi_matrix.asDiagonal() * state);
         result.push_back(tmp.dot(inverse_eigenvalues.asDiagonal() * tmp));
     }
 
@@ -143,13 +171,14 @@ ieom_base::static_susceptibility_at_high_symmetry(const std::vector<Vector>& sta
 }
 
 ieom_base::Vector ieom_base::swave_state() const {
-    return Vector::Ones(N).normalized();
+    return Vector::Ones(static_cast<Eigen::Index>(basis_momenta.size())).normalized();
 }
 
 ieom_base::Vector ieom_base::dwave_state() const {
-    Vector result = Vector::Zero(N);
-    for (momentum k = momentum::begin(); k != momentum::end(); ++k) {
-        result(k.get_position()) = std::cos(k.get_kx()) - std::cos(k.get_ky());
+    Vector result = Vector::Zero(static_cast<Eigen::Index>(basis_momenta.size()));
+    for (std::size_t i = 0; i < basis_momenta.size(); ++i) {
+        const momentum& k = basis_momenta[i];
+        result(static_cast<Eigen::Index>(i)) = std::cos(k.get_kx()) - std::cos(k.get_ky());
     }
     result.normalize();
     return result;
@@ -175,6 +204,8 @@ double ieom_base::hartree_fock_filling() const noexcept
 {
     return 2. * std::accumulate(this->occupation_numbers.begin(), this->occupation_numbers.end(), double{}) / N;
 }
+
+void ieom_base::update_basis(const momentum&) {}
 
 double ieom_base::chi_number(
     const momentum& k,
@@ -358,7 +389,12 @@ void ieom_base::solve_hartree_fock(const Model& model) {
 
 void ieom_base::prepare_static(const momentum& x) {
     fill_matrices(x);
-    const double hermiticity_error = std::sqrt((U_matrix - U_matrix.adjoint()).squaredNorm() / U_matrix.squaredNorm());
+    if (chi_matrix.size() == 0) {
+        return;
+    }
+    const double matrix_norm = U_matrix.norm();
+    const double antihermitian_norm = (U_matrix - U_matrix.adjoint()).norm();
+    const double hermiticity_error = matrix_norm == 0.0 ? antihermitian_norm : antihermitian_norm / matrix_norm;
     if (is_non_zero(hermiticity_error)) {
         throw std::runtime_error("U_matrix is not Hermitian! ||U-U^+|| / ||U|| = " + std::to_string(hermiticity_error));
     }
