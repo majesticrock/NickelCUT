@@ -21,6 +21,10 @@
 #include <string>
 
 namespace NickelCUT {
+
+constexpr double LONG_RANGE_TO_U_RATIO = 0.25;
+constexpr double INV_SQRT_2 = 0.707106781186547524401;
+
 Model::Model(mrock::utility::InputFileReader& input)
     : U_0{input.getDouble("U_0")},
       tprime{input.getDouble("tprime")},
@@ -145,6 +149,32 @@ nlohmann::json Model::generate_meta_data_json() const {
                           {"E_F", E_F},
                           {"beta", beta},
                           {"filling", filling}};
+}
+
+double Model::long_range_interaction(double qx, double qy) const noexcept {
+    constexpr int L_half = L/2;
+
+    double value{};
+    for (int i=1; i<L_half; ++i) {
+        const double cos_ix = std::cos(qx * i);
+        const double cos_iy = std::cos(qy * i);
+
+        for (int j=i+1; j<L_half; ++j) {
+            const double r = std::sqrt((double)(i*i + j*j));
+            if (r > L_half) continue;
+
+            const double cos_jx = std::cos(qx * j);
+            const double cos_jy = std::cos(qy * j);
+
+            value += 4 * (cos_ix * cos_jy + cos_iy * cos_jx) / r;
+        }
+
+        value += 4 * INV_SQRT_2 * cos_ix * cos_iy / i;
+        value += 2 * (cos_ix + cos_iy) / i;
+    }
+    value *= LONG_RANGE_TO_U_RATIO * U_0;
+
+    return value;
 }
 
 }  // namespace NickelCUT

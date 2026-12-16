@@ -32,6 +32,8 @@ struct Model {
 
     nlohmann::json generate_meta_data_json() const;
 
+    double long_range_interaction(double qx, double qy) const noexcept;
+
 private:
     double compute_chemical_potential() const;
 };
