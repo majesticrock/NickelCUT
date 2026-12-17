@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../L.hpp"
+#include "../momentum_iterator.hpp"
 #include "InteractionDataFrame.hpp"
 #include "SingleParticleDataFrame.hpp"
-#include "../momentum_iterator.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -121,4 +121,4 @@ FlowContainer abs(FlowContainer input) noexcept;  ///< elementwise L2 norm
 
 void to_json(nlohmann::json& j, const FlowContainer& container) noexcept;
 
-} // namespace NickelCUT
+}  // namespace NickelCUT

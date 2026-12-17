@@ -26,9 +26,7 @@ class InteractionDataFrame {
     std::vector<double> _data;
 
 public:
-    static const std::vector<storage_index_type>& storage_indices() noexcept {
-        return symmetry::storage_indices();
-    }
+    static const std::vector<storage_index_type>& storage_indices() noexcept { return symmetry::storage_indices(); }
 
     static std::size_t data_index(std::size_t x, std::size_t y, std::size_t z) noexcept {
         return static_cast<std::size_t>(symmetry::data_index(x, y, z));
@@ -36,9 +34,7 @@ public:
 
     static constexpr int independent_size() noexcept { return stored_size; }
 
-    static const std::vector<std::size_t>& independent_indices() noexcept {
-        return symmetry::independent_indices();
-    }
+    static const std::vector<std::size_t>& independent_indices() noexcept { return symmetry::independent_indices(); }
 
     template <class Archive>
     void serialize(Archive& ar, [[maybe_unused]] const unsigned int version) {

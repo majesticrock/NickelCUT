@@ -1,9 +1,9 @@
 #include "base.hpp"
 
+#include "../../shared/FlowContainer.hpp"
 #include "../ExtractionContainer.hpp"
 #include "../FlowEquation.hpp"
 #include "../FlowExceptions.hpp"
-#include "../../shared/FlowContainer.hpp"
 
 #include <mrock/utility/OutputConvenience.hpp>
 
@@ -61,7 +61,8 @@ bool base::basic_processing(const FlowContainer& x, const double l) {
         throw BrokenSymmetriesException(l_times.back());
     }
 
-    const double max_coeff = N * std::max(x.interactions_differing_spin.norm_inf(), x.interactions_same_spin.norm_inf());
+    const double max_coeff =
+        N * std::max(x.interactions_differing_spin.norm_inf(), x.interactions_same_spin.norm_inf());
     const double ROD = x.residual_offdiagonality();
     const double derivative_ROD = compute_derivative_rod(x, l);
 
@@ -71,19 +72,17 @@ bool base::basic_processing(const FlowContainer& x, const double l) {
     if (derivative_ROD < 0.002 * initial_band_width) {
         throw SmallDerivativeRODException(l);
     }
-    //if (derivative_ROD > 5. * initial_band_width) {
-    //    throw LargeDerivativeRODException(l);
-    //}
-    
+    // if (derivative_ROD > 5. * initial_band_width) {
+    //     throw LargeDerivativeRODException(l);
+    // }
+
     ++current_idx;
     clock::time_point now = clock::now();
     std::cout << "//------------------------------------------------------//\n"
               << "Step #" << current_idx << "\t\t" << "l = " << l << "\t\t" << mrock::utility::time_stamp() << "\n"
               << "Step took " << std::chrono::duration_cast<std::chrono::milliseconds>(now - last).count()
-              << "ms to execute.\n" 
-              << "max(|U|) = " << max_coeff 
-              << "\t\tROD = " << ROD 
-              << "\t\tROD(dH/dl) = " << derivative_ROD << "\n"
+              << "ms to execute.\n"
+              << "max(|U|) = " << max_coeff << "\t\tROD = " << ROD << "\t\tROD(dH/dl) = " << derivative_ROD << "\n"
               << std::endl;
     last = now;
 
@@ -109,19 +108,18 @@ bool base::no_throw_basic_processing(const FlowContainer& x, const double l) {
         throw BrokenSymmetriesException(l_times.back());
     }
 
-    const double max_coeff = N * std::max(x.interactions_differing_spin.norm_inf(), x.interactions_same_spin.norm_inf());
+    const double max_coeff =
+        N * std::max(x.interactions_differing_spin.norm_inf(), x.interactions_same_spin.norm_inf());
     const double ROD = x.residual_offdiagonality();
     const double derivative_ROD = compute_derivative_rod(x, l);
-    
+
     ++current_idx;
     clock::time_point now = clock::now();
     std::cout << "//------------------------------------------------------//\n"
               << "Step #" << current_idx << "\t\t" << "l = " << l << "\t\t" << mrock::utility::time_stamp() << "\n"
               << "Step took " << std::chrono::duration_cast<std::chrono::milliseconds>(now - last).count()
-              << "ms to execute.\n" 
-              << "max(|U|) = " << max_coeff 
-              << "\t\tROD = " << ROD 
-              << "\t\tROD(dH/dl) = " << derivative_ROD << "\n"
+              << "ms to execute.\n"
+              << "max(|U|) = " << max_coeff << "\t\tROD = " << ROD << "\t\tROD(dH/dl) = " << derivative_ROD << "\n"
               << std::endl;
     last = now;
 
@@ -135,8 +133,7 @@ bool base::no_throw_basic_processing(const FlowContainer& x, const double l) {
 }
 
 bool base::basic_wrap_up(const FlowContainer& x, const double l) {
-    const bool accept_last_step = x.is_inversion_symmetric() && x.is_hermitian()
-        && !float_equal(l_times.back(), l);
+    const bool accept_last_step = x.is_inversion_symmetric() && x.is_hermitian() && !float_equal(l_times.back(), l);
 
     if (accept_last_step) {
         const double derivative_rod = compute_derivative_rod(x, l);

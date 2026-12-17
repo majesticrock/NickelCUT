@@ -1,9 +1,9 @@
+#include "../sources/shared/FlowContainer.hpp"
+#include "../sources/shared/Model.hpp"
 #include "../sources/susceptibility/Charge.hpp"
 #include "../sources/susceptibility/SC.hpp"
 #include "../sources/susceptibility/Spin.hpp"
 #include "../sources/susceptibility/TripletPairing.hpp"
-#include "../sources/shared/FlowContainer.hpp"
-#include "../sources/shared/Model.hpp"
 
 #include <mrock/utility/InputFileReader.hpp>
 
@@ -58,8 +58,7 @@ double differing_spin_interaction(const momentum_iterator<L>& k,
     const double dy = k.get_ky() - p.get_ky();
     const double qx = q.get_kx();
     const double qy = q.get_ky();
-    return 1e-3 * (2.0 + std::cos(dx) + std::cos(dy) +
-                   std::cos(dx + 2.0 * qx) + std::cos(dy + 2.0 * qy));
+    return 1e-3 * (2.0 + std::cos(dx) + std::cos(dy) + std::cos(dx + 2.0 * qx) + std::cos(dy + 2.0 * qy));
 }
 
 double same_spin_interaction(const momentum_iterator<L>& k,
@@ -133,9 +132,8 @@ void check_triplet_basis(const FlowContainer& flow, const ieom_base* reference, 
         }
         for (std::size_t column = 0; column < triplet.basis().size(); ++column) {
             const auto& p = triplet.basis()[column];
-            const double expected =
-                2.0 * (flow.interactions_same_spin(p, -p - transfer, k - p) -
-                       flow.interactions_same_spin(-p, p + transfer, k + p + transfer));
+            const double expected = 2.0 * (flow.interactions_same_spin(p, -p - transfer, k - p) -
+                                           flow.interactions_same_spin(-p, p + transfer, k + p + transfer));
             if (!close(triplet.interaction_matrix()(row, column), expected)) {
                 throw std::runtime_error("The triplet interaction matrix disagrees with its documented formula.");
             }
@@ -169,10 +167,8 @@ void check_channel_matrices(const FlowContainer& flow, const Model& model) {
     double difference_from_old_pairing_formula = 0.0;
     for (auto k = momentum_iterator<L>::begin(); k != momentum_iterator<L>::end(); ++k) {
         for (auto p = momentum_iterator<L>::begin(); p != momentum_iterator<L>::end(); ++p) {
-            const double expected_pairing =
-                2.0 * flow.interactions_differing_spin(p, -p - transfer, k - p);
-            const double old_pairing =
-                2.0 * flow.interactions_differing_spin(k, p + transfer, transfer);
+            const double expected_pairing = 2.0 * flow.interactions_differing_spin(p, -p - transfer, k - p);
+            const double old_pairing = 2.0 * flow.interactions_differing_spin(k, p + transfer, transfer);
             const double direct = flow.interactions_differing_spin(k, p + transfer, transfer);
             const double exchange = flow.interactions_same_spin(k, p + transfer, p - k);
             const double parallel = flow.interactions_same_spin(k, p + transfer, transfer);
@@ -213,8 +209,7 @@ void check_channel_matrices(const FlowContainer& flow, const Model& model) {
     const double minimum_eigenvalue = sc.solver().eigenvalues().minCoeff(&minimum_index);
     const ieom_base::Vector symmetric_mode = sc.solver().eigenvectors().col(minimum_index);
     const ieom_base::Vector expected_mode = sc.sqrt_bare_susceptibility().asDiagonal() * symmetric_mode;
-    if (!close(extremal_value, minimum_eigenvalue + 1.0) ||
-        (reported_mode - expected_mode).norm() > 1e-10) {
+    if (!close(extremal_value, minimum_eigenvalue + 1.0) || (reported_mode - expected_mode).norm() > 1e-10) {
         throw std::runtime_error("The extremal mode was not transformed back to the susceptibility basis.");
     }
 
@@ -231,8 +226,7 @@ void check_channel_matrices(const FlowContainer& flow, const Model& model) {
 }  // namespace
 
 int main() {
-    const std::string config_path =
-        std::string(NICKELCUT_SOURCE_DIR) + "/params/half_filled.config";
+    const std::string config_path = std::string(NICKELCUT_SOURCE_DIR) + "/params/half_filled.config";
     mrock::utility::InputFileReader input(config_path);
     const NickelCUT::Model model(input);
     NickelCUT::FlowContainer flow(model);

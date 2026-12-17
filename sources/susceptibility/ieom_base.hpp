@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../L.hpp"
+#include "../momentum_iterator.hpp"
 #include "../shared/FlowContainer.hpp"
 #include "../shared/Model.hpp"
-#include "../momentum_iterator.hpp"
 
 #include <Eigen/Dense>
 #include <nlohmann/json.hpp>
@@ -63,13 +63,13 @@ public:
 protected:
     std::vector<momentum> basis_momenta;
     Matrix U_matrix;
-    Vector chi_matrix; // This is diagonal in the active momentum basis.
+    Vector chi_matrix;  // This is diagonal in the active momentum basis.
     Eigen::SelfAdjointEigenSolver<Matrix> eigen_solver;
 
     std::array<double, N> occupation_numbers;
     SingleParticleDataFrame dispersion;
 
-    FlowContainer const * flow_result;
+    FlowContainer const* flow_result;
     std::array<double, N> epsilon_tilde;
 
     const double beta;
@@ -83,7 +83,7 @@ protected:
     // This is positive definite!
     double chi_number(const momentum& k, const momentum& kx) const noexcept;
     // This is positive definite!
-    double chi_pair(const momentum&k, const momentum& kx) const noexcept;
+    double chi_pair(const momentum& k, const momentum& kx) const noexcept;
 
     void set_active_basis(const momentum& x);
     virtual void update_basis(const momentum& x);

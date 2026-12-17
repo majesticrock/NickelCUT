@@ -1,5 +1,5 @@
-#include "../sources/shared/InteractionDataFrame.hpp"
 #include "../sources/shared/FlowContainer.hpp"
+#include "../sources/shared/InteractionDataFrame.hpp"
 #include "../sources/shared/SingleParticleDataFrame.hpp"
 
 #include <iostream>
@@ -129,8 +129,8 @@ int main() {
     SingleParticleDataFrame single_particle;
     constexpr std::size_t single_particle_size = (N + 2 * 2 + 4 + 2 * 2 * L + 2 * L) / 8;
     if (single_particle.size() != single_particle_size) {
-        std::cerr << "Unexpected single-particle compact size: " << single_particle.size() << " != "
-                  << single_particle_size << '\n';
+        std::cerr << "Unexpected single-particle compact size: " << single_particle.size()
+                  << " != " << single_particle_size << '\n';
         return 1;
     }
 

@@ -7,8 +7,8 @@
  *
  * This file is kept in case I do need dense output later down the line.
  */
-#include "base.hpp"
 #include "ExtractionContainer.hpp"
+#include "base.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -31,9 +31,7 @@ struct Dense : private base {
 
     void operator()(const FlowContainer& x, double l);
 
-    inline const FlowContainer& get_last_good_state() const noexcept {
-        return last_good_state;
-    }
+    inline const FlowContainer& get_last_good_state() const noexcept { return last_good_state; }
 
     friend void to_json(nlohmann::json& j, const Dense& book_keeper) noexcept;
 };

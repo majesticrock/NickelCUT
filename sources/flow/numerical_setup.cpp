@@ -41,21 +41,17 @@ double finite_size_energy_gap(const Model& model) {
         throw std::invalid_argument("Fermi level is outside the dispersion bandwidth.");
     }
 
-    const auto fine_energy = [&fine_energies](int x, int y) {
-        return fine_energies[y * fine_mesh_size + x];
-    };
+    const auto fine_energy = [&fine_energies](int x, int y) { return fine_energies[y * fine_mesh_size + x]; };
     using Momentum = std::pair<double, double>;
     std::vector<Momentum> fermi_surface_points;
-    const auto add_edge_intersection = [&fermi_surface_points, &fine_momenta, &fine_energy, &model](
-                                          int x1, int y1, int x2, int y2) {
+    const auto add_edge_intersection = [&fermi_surface_points, &fine_momenta, &fine_energy, &model](int x1, int y1,
+                                                                                                    int x2, int y2) {
         const double energy1 = fine_energy(x1, y1);
         const double energy2 = fine_energy(x2, y2);
-        if ((energy1 < model.E_F && energy2 >= model.E_F) ||
-            (energy2 < model.E_F && energy1 >= model.E_F)) {
+        if ((energy1 < model.E_F && energy2 >= model.E_F) || (energy2 < model.E_F && energy1 >= model.E_F)) {
             const double fraction = (model.E_F - energy1) / (energy2 - energy1);
-            fermi_surface_points.emplace_back(
-                fine_momenta[x1] + fraction * (fine_momenta[x2] - fine_momenta[x1]),
-                fine_momenta[y1] + fraction * (fine_momenta[y2] - fine_momenta[y1]));
+            fermi_surface_points.emplace_back(fine_momenta[x1] + fraction * (fine_momenta[x2] - fine_momenta[x1]),
+                                              fine_momenta[y1] + fraction * (fine_momenta[y2] - fine_momenta[y1]));
         }
     };
 
@@ -101,8 +97,8 @@ double finite_size_energy_gap(const Model& model) {
             for (const auto& [contour_kx, contour_ky] : fermi_surface_points) {
                 const double delta_kx = std::remainder(kx - contour_kx, two_pi);
                 const double delta_ky = std::remainder(ky - contour_ky, two_pi);
-                minimum_distance_squared = std::min(
-                    minimum_distance_squared, delta_kx * delta_kx + delta_ky * delta_ky);
+                minimum_distance_squared =
+                    std::min(minimum_distance_squared, delta_kx * delta_kx + delta_ky * delta_ky);
             }
             if (std::sqrt(minimum_distance_squared) > maximum_contour_distance) {
                 continue;

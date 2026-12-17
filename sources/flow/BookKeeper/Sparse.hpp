@@ -19,10 +19,8 @@ struct Sparse : private base {
 
     void operator()(const FlowContainer& x, double l);
 
-    inline const FlowContainer& get_last_good_state() const noexcept {
-        return last_good_state;
-    }
+    inline const FlowContainer& get_last_good_state() const noexcept { return last_good_state; }
 
     friend void to_json(nlohmann::json& j, const Sparse& book_keeper) noexcept;
 };
-}  // namespace NickelCUT::flow
+}  // namespace NickelCUT::flow::BookKeeper

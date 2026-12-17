@@ -50,9 +50,8 @@ class MomentumSymmetry {
         return result;
     }
     static constexpr std::size_t stored_size =
-        (total_size + 2 * power(fixed_quarter_rotation_size, TupleSize) +
-         power(fixed_half_rotation_size, TupleSize) + 2 * power(fixed_axis_reflection_size, TupleSize) +
-         2 * power(fixed_diagonal_reflection_size, TupleSize)) /
+        (total_size + 2 * power(fixed_quarter_rotation_size, TupleSize) + power(fixed_half_rotation_size, TupleSize) +
+         2 * power(fixed_axis_reflection_size, TupleSize) + 2 * power(fixed_diagonal_reflection_size, TupleSize)) /
         8;
 
     static_assert(MomentumCount == static_cast<std::size_t>(N));

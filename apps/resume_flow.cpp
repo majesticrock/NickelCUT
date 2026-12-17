@@ -1,12 +1,12 @@
+#include "../sources/data_file_names.hpp"
 #include "../sources/flow/ExtractionContainer.hpp"
-#include "../sources/shared/FlowContainer.hpp"
 #include "../sources/flow/FlowEquation.hpp"
 #include "../sources/flow/FlowExceptions.hpp"
-#include "../sources/shared/Model.hpp"
-#include "../sources/data_file_names.hpp"
-#include "../sources/serialization/FlowContainer.hpp"
-#include "../sources/serialization/ExtractionContainer.hpp"
 #include "../sources/flow/numerical_setup.hpp"
+#include "../sources/serialization/ExtractionContainer.hpp"
+#include "../sources/serialization/FlowContainer.hpp"
+#include "../sources/shared/FlowContainer.hpp"
+#include "../sources/shared/Model.hpp"
 
 #define DENSE_BOOK_KEEPING
 #ifdef DENSE_BOOK_KEEPING
@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     NickelCUT::Model model(input);
     const double l_final = 1. / finite_size_energy_gap(model);
     std::cout << "Trying to reach l=" << l_final << std::endl;
-    
+
     const std::string output_dir = std::string(OUTPUT_DATA_DIR) +
                                    (std::string(OUTPUT_DATA_DIR).back() == '/' ? "" : "/") +
                                    input.getString("output_dir") + "/" + model.data_dir_name();
@@ -110,7 +110,7 @@ int main(int argc, char** argv) {
 
     // These files are very large. We save only the serialized binary versions.
     // If required, we can convert them to jsons afterward still.
-    //mrock::utility::save_string(j_final_flow_state.dump(4), output_dir + data_file_names::FINAL_FLOW_STATE_JSON);
+    // mrock::utility::save_string(j_final_flow_state.dump(4), output_dir + data_file_names::FINAL_FLOW_STATE_JSON);
 
     serialize_flow_state(book_keeper.get_last_good_state(), binary_ouput_dir, data_file_names::FINAL_FLOW_STATE_BIN);
     serialize_extracted_channels(ExtractionContainer(book_keeper.get_last_good_state()), binary_ouput_dir,

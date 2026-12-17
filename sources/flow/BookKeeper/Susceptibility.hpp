@@ -1,10 +1,9 @@
 #pragma once
-#include "base.hpp"
-
 #include "../../susceptibility/Charge.hpp"
 #include "../../susceptibility/SC.hpp"
 #include "../../susceptibility/Spin.hpp"
 #include "../../susceptibility/TripletPairing.hpp"
+#include "base.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -53,9 +52,7 @@ struct Susceptibility : private base {
 
     void operator()(const FlowContainer& x, double l);
 
-    inline const FlowContainer& get_last_good_state() const noexcept {
-        return last_good_state;
-    }
+    inline const FlowContainer& get_last_good_state() const noexcept { return last_good_state; }
 
     friend void to_json(nlohmann::json& j, const Susceptibility& book_keeper) noexcept;
 

@@ -22,7 +22,6 @@
 
 namespace NickelCUT {
 
-constexpr double LONG_RANGE_TO_U_RATIO = 0.25;
 constexpr double INV_SQRT_2 = 0.707106781186547524401;
 
 Model::Model(mrock::utility::InputFileReader& input)
@@ -115,8 +114,7 @@ double Model::band_width() const noexcept {
 std::string Model::info() const {
     return "NickelCUT Model (L=" + std::to_string(L) + "): U_0=" + std::to_string(U_0) +
            "   tprime=" + std::to_string(tprime) + "   filling=" + std::to_string(filling) +
-           "   E_F=" + std::to_string(E_F) +
-           "   temperature=" + std::to_string(temperature);
+           "   E_F=" + std::to_string(E_F) + "   temperature=" + std::to_string(temperature);
 }
 
 std::string Model::data_dir_name() const {
@@ -152,16 +150,18 @@ nlohmann::json Model::generate_meta_data_json() const {
 }
 
 double Model::long_range_interaction(double qx, double qy) const noexcept {
-    constexpr int L_half = L/2;
+    constexpr int MAX_RANGE = L / 2;
+    constexpr double LONG_RANGE_TO_U_RATIO = 0.25;
 
     double value{};
-    for (int i=1; i<L_half; ++i) {
+    for (int i = 1; i < MAX_RANGE; ++i) {
         const double cos_ix = std::cos(qx * i);
         const double cos_iy = std::cos(qy * i);
 
-        for (int j=i+1; j<L_half; ++j) {
-            const double r = std::sqrt((double)(i*i + j*j));
-            if (r > L_half) continue;
+        for (int j = i + 1; j < MAX_RANGE; ++j) {
+            const double r = std::sqrt((double)(i * i + j * j));
+            if (r > MAX_RANGE)
+                continue;
 
             const double cos_jx = std::cos(qx * j);
             const double cos_jy = std::cos(qy * j);

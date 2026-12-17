@@ -1,9 +1,10 @@
 #include "MFModel.hpp"
 
-#include "../shared/Model.hpp"
 #include "../data_file_names.hpp"
-#include "../serialization/ExtractionContainer.hpp"
 #include "../momentum_iterator.hpp"
+#include "../serialization/ExtractionContainer.hpp"
+#include "../shared/Model.hpp"
+
 #include <mrock/utility/InputFileReader.hpp>
 
 #include <algorithm>
@@ -92,9 +93,8 @@ void MFModel::iteration_step(const ParameterVector& initial_values, ParameterVec
             // Sigma_up
             result(k + 3 * N) += extracted_channels.single_particle_energy.first(k, -q) * rho(2, 2) +
                                  extracted_channels.single_particle_energy.first(k, PI<L> - q) * rho(3, 3);
-            result(k + 3 * N) +=
-                extracted_channels.single_particle_energy.second(k, q) * (1. - rho(0, 0)) +
-                extracted_channels.single_particle_energy.second(k, PI<L> + q) * (1. - rho(1, 1));
+            result(k + 3 * N) += extracted_channels.single_particle_energy.second(k, q) * (1. - rho(0, 0)) +
+                                 extracted_channels.single_particle_energy.second(k, PI<L> + q) * (1. - rho(1, 1));
 
             // Sigma_down
             result(k + 4 * N) += extracted_channels.single_particle_energy.first(k, q) * (1. - rho(0, 0)) +

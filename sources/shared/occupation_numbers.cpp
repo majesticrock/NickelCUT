@@ -1,7 +1,7 @@
 #include "occupation_numbers.hpp"
 
-#include "Model.hpp"
 #include "../momentum_iterator.hpp"
+#include "Model.hpp"
 
 namespace NickelCUT {
 

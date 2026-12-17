@@ -26,16 +26,17 @@ protected:
     /////////////////////////////////////////////////////////
 
     base(const FlowContainer& initial_flow_state,
-               FlowEquation& flow_equation,
-               double _band_width,
-               double _dl,
-               std::chrono::minutes::rep _max_runtime_duration);
+         FlowEquation& flow_equation,
+         double _band_width,
+         double _dl,
+         std::chrono::minutes::rep _max_runtime_duration);
 
     nlohmann::json convert_to_json() const noexcept;
     // Throws FlowExceptions to interrupt the flow if necessary and pushes the general data
     // Returns true if the last step was accepted
     bool basic_processing(const FlowContainer& x, const double l);
-    // Returns true if the last step was accepted, but does not interrupt the flow unless serious issues arise (e.g. broken symmetries)
+    // Returns true if the last step was accepted, but does not interrupt the flow unless serious issues arise (e.g.
+    // broken symmetries)
     bool no_throw_basic_processing(const FlowContainer& x, const double l);
     // Returns true if the last step was accepted
     bool basic_wrap_up(const FlowContainer& x, const double l);
@@ -56,5 +57,5 @@ private:
     std::size_t current_idx;
 };
 
-} // namespace BookKeeper
-} // namespace NickelCUT::flow
+}  // namespace BookKeeper
+}  // namespace NickelCUT::flow

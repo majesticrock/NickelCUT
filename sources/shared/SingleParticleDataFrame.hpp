@@ -172,10 +172,20 @@ inline SingleParticleDataFrame operator*(SingleParticleDataFrame lhs, const Sing
 inline SingleParticleDataFrame operator/(SingleParticleDataFrame lhs, const SingleParticleDataFrame& rhs) {
     return lhs /= rhs;
 }
-inline SingleParticleDataFrame operator*(SingleParticleDataFrame lhs, double rhs) { return lhs *= rhs; }
-inline SingleParticleDataFrame operator*(double lhs, SingleParticleDataFrame rhs) { return rhs *= lhs; }
-inline SingleParticleDataFrame operator/(SingleParticleDataFrame lhs, double rhs) { return lhs /= rhs; }
-inline SingleParticleDataFrame operator+(SingleParticleDataFrame lhs, double rhs) { return lhs += rhs; }
-inline SingleParticleDataFrame operator+(double lhs, SingleParticleDataFrame rhs) { return rhs += lhs; }
+inline SingleParticleDataFrame operator*(SingleParticleDataFrame lhs, double rhs) {
+    return lhs *= rhs;
+}
+inline SingleParticleDataFrame operator*(double lhs, SingleParticleDataFrame rhs) {
+    return rhs *= lhs;
+}
+inline SingleParticleDataFrame operator/(SingleParticleDataFrame lhs, double rhs) {
+    return lhs /= rhs;
+}
+inline SingleParticleDataFrame operator+(SingleParticleDataFrame lhs, double rhs) {
+    return lhs += rhs;
+}
+inline SingleParticleDataFrame operator+(double lhs, SingleParticleDataFrame rhs) {
+    return rhs += lhs;
+}
 
 }  // namespace NickelCUT

@@ -34,7 +34,7 @@ ConvergedSusceptibilityException::ConvergedSusceptibilityException(double end_ti
     : ControlledFlowInterruption("The leading susceptibility eigenvalues converged.", end_time) {}
 
 UnreliableSusceptibilityException::UnreliableSusceptibilityException(double end_time)
-    : ControlledFlowInterruption("The leading susceptibility eigenvalues do not converge.", end_time) {};
+    : ControlledFlowInterruption("The leading susceptibility eigenvalues do not converge.", end_time){};
 
 NegativeSusceptibilitiesException::NegativeSusceptibilitiesException(double end_time)
     : ControlledFlowInterruption("All computed susceptibility eigenvalues are negative.", end_time) {}

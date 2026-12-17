@@ -179,4 +179,4 @@ static_assert(Gamma<6>.get_ky() == 0.0);
 static_assert(Gamma<10>.get_kx() == 0.0);
 static_assert(Gamma<10>.get_ky() == 0.0);
 
-}  // namespace NickelCUT::flow
+}  // namespace NickelCUT

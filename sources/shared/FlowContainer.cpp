@@ -1,8 +1,8 @@
 #include "FlowContainer.hpp"
 
 #include "../helper_functions.hpp"
-#include "Model.hpp"
 #include "../momentum_iterator.hpp"
+#include "Model.hpp"
 #include "occupation_numbers.hpp"
 
 #include <nlohmann/json.hpp>
@@ -71,10 +71,9 @@ double FlowContainer::residual_offdiagonality() const noexcept {
         momentum_iterator<L> P(static_cast<int>((i / N) % N));
         momentum_iterator<L> Q(static_cast<int>(i % N));
 
-        val += alpha_factor(K, P, Q) * alpha_factor(K, P, Q) * (
-            interactions_differing_spin(K, P, Q) * interactions_differing_spin(K, P, Q) 
-            + interactions_same_spin(K, P, Q) * interactions_same_spin(K, P, Q)
-        );
+        val += alpha_factor(K, P, Q) * alpha_factor(K, P, Q) *
+               (interactions_differing_spin(K, P, Q) * interactions_differing_spin(K, P, Q) +
+                interactions_same_spin(K, P, Q) * interactions_same_spin(K, P, Q));
     }
     return std::sqrt(val) / L;
 }
@@ -86,11 +85,10 @@ double FlowContainer::max_generator_element() const noexcept {
         momentum_iterator<L> K(static_cast<int>(tuple_index / (N * N)));
         momentum_iterator<L> P(static_cast<int>((tuple_index / N) % N));
         momentum_iterator<L> Q(static_cast<int>(tuple_index % N));
-        double val = alpha_factor(K, P, Q) * std::max(
-            std::abs(interactions_differing_spin(K,P,Q)),
-            std::abs(interactions_same_spin(K,P,Q))
-        );
-        if (val > max) max = val;
+        double val = alpha_factor(K, P, Q) * std::max(std::abs(interactions_differing_spin(K, P, Q)),
+                                                      std::abs(interactions_same_spin(K, P, Q)));
+        if (val > max)
+            max = val;
     }
     return max;
 }
@@ -205,14 +203,14 @@ double FlowContainer::alpha_factor(const momentum_iterator<L>& K,
                                    const momentum_iterator<L>& P,
                                    const momentum_iterator<L>& Q) const noexcept {
 #ifdef USE_LW_GENERATOR
-        return delta_epsilon(K, P, Q);
+    return delta_epsilon(K, P, Q);
 #else
-        //if (K == -P || Q == PI<L> || Q == Gamma<L>) {
-        //    return 0.;
-        //}
-        //else {
-            return sign(delta_epsilon(K, P, Q));
-        //}
+    // if (K == -P || Q == PI<L> || Q == Gamma<L>) {
+    //     return 0.;
+    // }
+    // else {
+    return sign(delta_epsilon(K, P, Q));
+    //}
 #endif
 }
 
@@ -238,8 +236,7 @@ double FlowContainer::abs_total() const noexcept {
 }
 
 double FlowContainer::norm_inf() const noexcept {
-    return std::max(max_interaction(),
-                    dispersion.norm_inf());
+    return std::max(max_interaction(), dispersion.norm_inf());
 }
 
 FlowContainer abs(FlowContainer input) noexcept {

@@ -1,14 +1,14 @@
+#include "../sources/data_file_names.hpp"
 #include "../sources/flow/ExtractionContainer.hpp"
-#include "../sources/shared/FlowContainer.hpp"
 #include "../sources/flow/FlowEquation.hpp"
 #include "../sources/flow/FlowExceptions.hpp"
-#include "../sources/shared/Model.hpp"
-#include "../sources/data_file_names.hpp"
-#include "../sources/serialization/FlowContainer.hpp"
-#include "../sources/serialization/ExtractionContainer.hpp"
 #include "../sources/flow/numerical_setup.hpp"
+#include "../sources/serialization/ExtractionContainer.hpp"
+#include "../sources/serialization/FlowContainer.hpp"
+#include "../sources/shared/FlowContainer.hpp"
+#include "../sources/shared/Model.hpp"
 
-//#define DENSE_BOOK_KEEPING
+// #define DENSE_BOOK_KEEPING
 #ifdef DENSE_BOOK_KEEPING
 #include "../sources/flow/BookKeeper/Dense.hpp"
 typedef NickelCUT::flow::BookKeeper::Dense _book_keeper;
@@ -63,13 +63,11 @@ int main(int argc, char** argv) {
     std::filesystem::create_directories(binary_ouput_dir);
 
     FlowEquation flow_equation;
-    _book_keeper book_keeper(flow_state, 
-        flow_equation, 
-        flow_state.band_width(), 
-        target_dl(l_final),
-        input.getInt("max_runtime")
+    _book_keeper book_keeper(flow_state, flow_equation, flow_state.band_width(), target_dl(l_final),
+                             input.getInt("max_runtime")
 #ifdef IEOM_BOOK_KEEPING
-        , model
+                                 ,
+                             model
 #endif
     );
 
@@ -105,7 +103,7 @@ int main(int argc, char** argv) {
 
     // These files are very large. We save only the serialized binary versions.
     // If required, we can convert them to jsons afterward still.
-    //mrock::utility::save_string(j_final_flow_state.dump(4), output_dir + data_file_names::FINAL_FLOW_STATE_JSON);
+    // mrock::utility::save_string(j_final_flow_state.dump(4), output_dir + data_file_names::FINAL_FLOW_STATE_JSON);
 
     serialize_flow_state(book_keeper.get_last_good_state(), binary_ouput_dir, data_file_names::FINAL_FLOW_STATE_BIN);
     serialize_extracted_channels(ExtractionContainer(book_keeper.get_last_good_state()), binary_ouput_dir,

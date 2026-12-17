@@ -1,4 +1,5 @@
 #include "../sources/shared/Model.hpp"
+
 #include "../sources/shared/occupation_numbers.hpp"
 
 #include <mrock/utility/InputFileReader.hpp>
@@ -10,8 +11,7 @@
 
 namespace {
 void verify_filling(const std::string& config_name) {
-    const std::filesystem::path config_path =
-        std::filesystem::path(NICKELCUT_SOURCE_DIR) / "params" / config_name;
+    const std::filesystem::path config_path = std::filesystem::path(NICKELCUT_SOURCE_DIR) / "params" / config_name;
     mrock::utility::InputFileReader input(config_path.string());
     const NickelCUT::Model model(input);
 

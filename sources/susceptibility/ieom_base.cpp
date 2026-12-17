@@ -26,26 +26,21 @@ struct selfconsistency_solver_interface {
 constexpr double log2 = 0.693147180559945309417232121458;
 
 // Stable log(cosh(x)) for real x.
-double log_cosh(double x) noexcept
-{
+double log_cosh(double x) noexcept {
     const double ax = std::abs(x);
     return ax + std::log1p(std::exp(-2.0 * ax)) - log2;
 }
 
 // Stable log(sinh(x) / x), for real x.
-double log_sinhc(double x) noexcept
-{
+double log_sinhc(double x) noexcept {
     const double ax = std::abs(x);
     if (ax < 1e-3) {
         // log(sinh(x)/x) = x²/6 - x⁴/180 + x⁶/2835 + O(x⁸)
         const double x2 = x * x;
-        return x2 * (1.0 / 6.0
-               + x2 * (-1.0 / 180.0
-               + x2 / 2835.0));
+        return x2 * (1.0 / 6.0 + x2 * (-1.0 / 180.0 + x2 / 2835.0));
     }
     // log(sinh(ax)/ax), written to avoid sinh overflow.
-    return ax + std::log1p(-std::exp(-2.0 * ax))
-               - std::log(2.0 * ax);
+    return ax + std::log1p(-std::exp(-2.0 * ax)) - std::log(2.0 * ax);
 }
 
 //--------------------------------------------------------------------------------//
@@ -132,7 +127,7 @@ std::vector<double> ieom_base::compute_static_susceptibility(const momentum& x, 
 
     Vector inverse_eigenvalues = eigen_solver.eigenvalues();
     for (int i = 0; i < inverse_eigenvalues.size(); ++i) {
-        inverse_eigenvalues(i) += 1.; // The matrix to invert is 1+X
+        inverse_eigenvalues(i) += 1.;  // The matrix to invert is 1+X
         if (inverse_eigenvalues(i) < _extremal_eigenvalue) {
             _extremal_eigenvalue = inverse_eigenvalues(i);
             _extremal_momentum = x;
@@ -158,8 +153,8 @@ std::vector<double> ieom_base::compute_static_susceptibility(const momentum& x, 
     return result;
 }
 
-std::array<std::vector<double>, number_of_high_symmtry_momenta<L>>
-ieom_base::static_susceptibility_at_high_symmetry(const std::vector<Vector>& states) {
+std::array<std::vector<double>, number_of_high_symmtry_momenta<L>> ieom_base::static_susceptibility_at_high_symmetry(
+    const std::vector<Vector>& states) {
     const auto momenta = square_lattice_high_symmetry_path<L>();
     std::array<std::vector<double>, number_of_high_symmtry_momenta<L>> result;
 
@@ -200,53 +195,37 @@ std::tuple<double, ieom_base::Vector, ieom_base::momentum> ieom_base::get_extrem
     return {_extremal_eigenvalue, _extremal_eigenvector, _extremal_momentum};
 }
 
-double ieom_base::hartree_fock_filling() const noexcept 
-{
+double ieom_base::hartree_fock_filling() const noexcept {
     return 2. * std::accumulate(this->occupation_numbers.begin(), this->occupation_numbers.end(), double{}) / N;
 }
 
 void ieom_base::update_basis(const momentum&) {}
 
-double ieom_base::chi_number(
-    const momentum& k,
-    const momentum& kx) const noexcept
-{
-    const double E  = dispersion[k];
+double ieom_base::chi_number(const momentum& k, const momentum& kx) const noexcept {
+    const double E = dispersion[k];
     const double Ex = dispersion[kx];
 
     const double a = 0.5 * beta * E;
     const double b = 0.5 * beta * Ex;
     const double x = a - b;
 
-    const double log_chi =
-        std::log(0.5 * beta)
-        + log_sinhc(x)
-        - log_cosh(a)
-        - log_cosh(b);
+    const double log_chi = std::log(0.5 * beta) + log_sinhc(x) - log_cosh(a) - log_cosh(b);
 
     return std::exp(log_chi);
 }
 
-double ieom_base::chi_pair(
-    const momentum& k,
-    const momentum& kx) const noexcept
-{
-    const double E  = dispersion[k];
+double ieom_base::chi_pair(const momentum& k, const momentum& kx) const noexcept {
+    const double E = dispersion[k];
     const double Ex = dispersion[kx];
 
     const double a = 0.5 * beta * E;
     const double b = 0.5 * beta * Ex;
     const double x = a + b;
 
-    const double log_chi =
-        std::log(0.25 * beta)
-        + log_sinhc(x)
-        - log_cosh(a)
-        - log_cosh(b);
+    const double log_chi = std::log(0.25 * beta) + log_sinhc(x) - log_cosh(a) - log_cosh(b);
 
     return std::exp(log_chi);
 }
-
 
 //-----------------------------------------------------//
 // Private methods
@@ -268,9 +247,10 @@ double ieom_base::compute_chemical_potential(const Model& model, const double ta
 
     double current_deviation = fit_occupation(chemical_potential);
     // In the unlikely case we have a perfect hit, we don't need to work.
-    if (is_zero(current_deviation)) return chemical_potential;
+    if (is_zero(current_deviation))
+        return chemical_potential;
 
-    // We are in a non-symmetry-broken state, so the filling is a monotone function of mu 
+    // We are in a non-symmetry-broken state, so the filling is a monotone function of mu
     if (current_deviation < 0.0) {
         // filling > target_filling => mu must be lowered
         definitly_too_large = chemical_potential;
@@ -285,8 +265,7 @@ double ieom_base::compute_chemical_potential(const Model& model, const double ta
             chemical_potential = definitly_too_small;
             return definitly_too_small;
         }
-    }
-    else {
+    } else {
         // filling < target_filling => mu must be increased
         definitly_too_small = chemical_potential;
         do {
@@ -304,26 +283,25 @@ double ieom_base::compute_chemical_potential(const Model& model, const double ta
 
     std::uintmax_t boost_max_it{100U};
     // boost::math::tools::eps_tolerance<double>(36) corresponds to about 2.91e-11
-    const auto best_mu =
-         boost::math::tools::toms748_solve(fit_occupation, definitly_too_small, definitly_too_large,
-                                              boost::math::tools::eps_tolerance<double>(36), boost_max_it);
+    const auto best_mu = boost::math::tools::toms748_solve(fit_occupation, definitly_too_small, definitly_too_large,
+                                                           boost::math::tools::eps_tolerance<double>(36), boost_max_it);
 
-    const double low  = std::abs(fit_occupation(best_mu.first));
-    const double mid  = std::abs(fit_occupation(0.5 * (best_mu.first + best_mu.second)));
+    const double low = std::abs(fit_occupation(best_mu.first));
+    const double mid = std::abs(fit_occupation(0.5 * (best_mu.first + best_mu.second)));
     const double high = std::abs(fit_occupation(best_mu.second));
 
     double mu = best_mu.first;
     double min_deviation = low;
-            
+
     if (mid < min_deviation) {
         mu = 0.5 * (best_mu.first + best_mu.second);
         min_deviation = mid;
     }
-    
+
     if (high < min_deviation) {
         mu = best_mu.second;
     }
-    
+
     chemical_potential = mu;
     return mu;
 }
@@ -381,7 +359,7 @@ void ieom_base::solve_hartree_fock(const Model& model) {
             throw std::runtime_error("Hartree-Fock calculations did not converge even after retry.");
         }
     }
-    
+
     set_dispersion(self_energy, 0.0);
     compute_occupation_numbers();
     set_dispersion(self_energy, chemical_potential);

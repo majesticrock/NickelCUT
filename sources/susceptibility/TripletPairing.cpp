@@ -50,10 +50,8 @@ void TripletPairing::fill_chi_matrix(const momentum& x) {
 
 std::array<TripletPairing::Vector, 2> TripletPairing::pwave_states(const momentum& transfer) const {
     const auto basis = reduced_basis(transfer);
-    std::array<Vector, 2> states{
-        Vector::Zero(static_cast<Eigen::Index>(basis.size())),
-        Vector::Zero(static_cast<Eigen::Index>(basis.size()))
-    };
+    std::array<Vector, 2> states{Vector::Zero(static_cast<Eigen::Index>(basis.size())),
+                                 Vector::Zero(static_cast<Eigen::Index>(basis.size()))};
     for (std::size_t i = 0; i < basis.size(); ++i) {
         const momentum& k = basis[i];
         states[0](static_cast<Eigen::Index>(i)) = std::sin(k.get_kx() + transfer.get_kx() / 2.0);

@@ -2,8 +2,8 @@
 
 #include "../L.hpp"
 #include "../flow/ExtractionContainer.hpp"
-#include "../shared/Model.hpp"
 #include "../momentum_iterator.hpp"
+#include "../shared/Model.hpp"
 #include "ModelAttributes.hpp"
 #include "OrderType.hpp"
 
