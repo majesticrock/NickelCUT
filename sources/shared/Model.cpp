@@ -151,7 +151,7 @@ nlohmann::json Model::generate_meta_data_json() const {
 
 double Model::long_range_interaction(double qx, double qy) const noexcept {
     constexpr int MAX_RANGE = L / 2;
-    constexpr double LONG_RANGE_TO_U_RATIO = 0.25;
+    constexpr double LONG_RANGE_TO_U_RATIO = 0.01;
 
     double value{};
     for (int i = 1; i < MAX_RANGE; ++i) {

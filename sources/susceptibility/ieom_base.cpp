@@ -257,8 +257,8 @@ double ieom_base::compute_chemical_potential(const Model& model, const double ta
         do {
             definitly_too_small -= MU_STEP;
             current_deviation = fit_occupation(definitly_too_small);
-            if (definitly_too_small < -16.) {
-                throw std::runtime_error("definitly_too_small ran below -2 * band width!");
+            if (definitly_too_small < -32.) {
+                throw std::runtime_error("definitly_too_small ran below -4 * band width!");
             }
         } while (current_deviation < 0.0);
         if (is_zero(current_deviation)) {
@@ -271,8 +271,8 @@ double ieom_base::compute_chemical_potential(const Model& model, const double ta
         do {
             definitly_too_large += MU_STEP;
             current_deviation = fit_occupation(definitly_too_large);
-            if (definitly_too_large > 16.) {
-                throw std::runtime_error("definitly_too_large ran above 2 * band width!");
+            if (definitly_too_large > 32.) {
+                throw std::runtime_error("definitly_too_large ran above 4 * band width!");
             }
         } while (current_deviation > 0.0);
         if (is_zero(current_deviation)) {

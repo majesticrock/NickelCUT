@@ -23,6 +23,18 @@ FlowContainer::FlowContainer(const Model& model) noexcept
     for (mom_it K = mom_it::begin(); K != mom_it::end(); ++K) {
         dispersion[K] = model.epsilon_0(K.get_kx(), K.get_ky());
     }
+    
+//#pragma omp parallel for
+//    for (int independent_pos = 0; independent_pos < InteractionDataFrame::independent_size(); ++independent_pos) {
+//        const std::size_t tuple_index = InteractionDataFrame::independent_indices()[independent_pos];
+//        momentum_iterator<L> K(static_cast<int>(tuple_index / (N * N)));
+//        momentum_iterator<L> P(static_cast<int>((tuple_index / N) % N));
+//        momentum_iterator<L> Q(static_cast<int>(tuple_index % N));
+//
+//        const double long_range_value = model.long_range_interaction(Q.get_kx(), Q.get_ky()) / N;
+//        interactions_differing_spin(K, P, Q) += long_range_value;
+//        interactions_same_spin(K, P, Q) += long_range_value;
+//    }
 }
 
 void FlowContainer::print_memory_allocation() const {
